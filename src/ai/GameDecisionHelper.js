@@ -6,7 +6,7 @@
  * captureState() then predictNewGameState() and uses the returned object
  * as its input actions.
  */
-function GameDecisionHelper() {
+class GameDecisionHelper {
   /**
    * Builds a snapshot of what the model can see this frame.
    * Coordinates are world-space (same as player.x / enemy.x) unless the
@@ -15,7 +15,7 @@ function GameDecisionHelper() {
    * @param  {Object} gameActions  actions passed to player.tickActions (holds collisionResults)
    * @return {Object}              game state
    */
-  this.captureState = function (player, gameActions) {
+  captureState(player, gameActions) {
     var collision = gameActions.collisionResults;
     var screenWidth = renderer.gamestage.canvas.width;
     var screenHeight = renderer.gamestage.canvas.height;
@@ -23,12 +23,12 @@ function GameDecisionHelper() {
     var enemies = [];
     var enemyShots = [];
 
-    renderer.enemies.forEach(function (enemy) {
+    renderer.enemies.forEach((enemy) => {
       if (
         !enemy.dead &&
         (enemy.health > 0 || typeof enemy.health === "undefined")
       ) {
-        var screenX = enemy.x - screenLeft;
+        const screenX = enemy.x - screenLeft;
         if (screenX > -32 && screenX < screenWidth + 32) {
           enemies.push({
             entity: enemy, // raw object, e.g. for `instanceof Flood`
@@ -89,7 +89,7 @@ function GameDecisionHelper() {
         nextMapDirection: renderer.getNextMapDirection(),
       },
     };
-  };
+  }
 
   /**
    * Decides which inputs are held this frame.
@@ -101,7 +101,7 @@ function GameDecisionHelper() {
    * @param  {Object} state  see captureState()
    * @return {Object}        {playerLeft, playerRight, playerJump, playerAttack}
    */
-  this.predictNewGameState = function (state) {
+  predictNewGameState(state) {
     var p = state.player;
     var onGround = !p.jumping;
     var needJump = !state.collision.right;
@@ -135,7 +135,39 @@ function GameDecisionHelper() {
       playerJump: (onGround && needJump) || (p.jumping && p.jumpspeed < 0),
       playerAttack: shoot,
     };
-  };
+  }
+
+  load() {
+    const schema = {
+      expectedInputs: [{ type: "text", languages: ["en"] }],
+      questions: [
+        {
+          id: "player_action",
+          type: "choice",
+          prompt:
+            "Which action shall the player take to complete the level and not die?",
+          options: [
+            {
+              label: "left",
+              description: "move the character to the left",
+            },
+            {},
+          ],
+        },
+        {
+          id: "price_tier",
+          type: "score",
+          prompt: "Rate the target price tier from 0 (budget) to 3 (luxury).",
+          options: [
+            { label: "0", description: "Budget or inexpensive stay" },
+            { label: "1", description: "Moderate or mid-range price" },
+            { label: "2", description: "Upscale or premium property" },
+            { label: "3", description: "Luxury or five-star resort" },
+          ],
+        },
+      ],
+    };
+  }
 }
 
 gameDecisionHelper = new GameDecisionHelper();
