@@ -476,8 +476,37 @@ function Player(demoMode, demoParams) {
 
 	this.watchedElements.push(this.healthbar);
 
+	/**
+	 * Switches between keyboard/gamepad input and the decision model.
+	 * Clears held inputs so nothing stays pressed across the switch.
+	 * @return {[type]} [description]
+	 */
+	this.toggleAiControl = function() {
+		aiControlEnabled = !aiControlEnabled;
+		this.actions = {};
+		this.jumpreleased = true;
+		console.info("AI control " + (aiControlEnabled ? "enabled" : "disabled"));
+	};
+
+	// true while "d" is held, so key repeat doesn't toggle the AI on every repeat event
+	var aiToggleKeyHeld = false;
+
 	if (!demoMode) {
 		document.onkeydown = function(event) {
+			if (event.keyCode === 68) {
+				// keyCode 68 is d
+				if (!aiToggleKeyHeld) {
+					aiToggleKeyHeld = true;
+					this.toggleAiControl();
+				}
+				return;
+			}
+
+			// the decision model owns movement while enabled, only pause stays live
+			if (aiControlEnabled && event.keyCode !== keyCodes.pause) {
+				return;
+			}
+
 			switch (event.keyCode) {
 				case keyCodes.left:
 					// keyCode 37 is left arrow
@@ -500,12 +529,6 @@ function Player(demoMode, demoParams) {
 					this.actions.playerAttack = true;
 					break;
 
-
-				case 68:
-					// keyCode 68 is d
-					this.actions.playerDebug = true;
-					break;
-
 				case keyCodes.pause:
 					// keyCode 68 is p
 					if (this.paused) {
@@ -522,6 +545,16 @@ function Player(demoMode, demoParams) {
 		}.bind(this);
 
 		document.onkeyup = function(event) {
+			if (event.keyCode === 68) {
+				// keyCode 68 is d
+				aiToggleKeyHeld = false;
+				return;
+			}
+
+			if (aiControlEnabled) {
+				return;
+			}
+
 			switch (event.keyCode) {
 				case keyCodes.left:
 					// keyCode 37 is left arrow
@@ -543,12 +576,6 @@ function Player(demoMode, demoParams) {
 					// keyCode 67 is c
 					this.actions.playerAttack = false;
 					this.shootTicks = 1;
-					break;
-
-
-				case 68:
-					// keyCode 68 is d
-					this.actions.playerDebug = false;
 					break;
 			}
 		}.bind(this);
@@ -978,7 +1005,18 @@ function Player(demoMode, demoParams) {
 			return;
 		}
 
-		if (hasJoystick && usingJoystick) {
+		if (aiControlEnabled) {
+			var aiActions = gameDecisionHelper.predictNewGameState(gameDecisionHelper.captureState(this, actions)) || {};
+			// mimic key releases: jump must be released before it can retrigger,
+			// and releasing attack resets the shot cooldown like the keyboard does
+			if (!aiActions.playerJump) {
+				this.jumpreleased = true;
+			}
+			if (this.actions.playerAttack && !aiActions.playerAttack) {
+				this.shootTicks = 1;
+			}
+			this.actions = aiActions;
+		} else if (hasJoystick && usingJoystick) {
 			this.actions = gamepadPoll_game();
 			if (this.actions.jumpReleased) {
 				this.jumpreleased = true;
@@ -1207,9 +1245,6 @@ function Player(demoMode, demoParams) {
 			}.bind(this));
 		}
 
-		if (this.actions.playerDebug) {
-			//damageModifier = 1000;
-		}
 		//console.log(this.x);
 		//
 
