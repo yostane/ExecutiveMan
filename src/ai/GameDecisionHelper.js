@@ -137,6 +137,7 @@ class GameDecisionHelper {
     };
   }
 
+  // https://github.com/explainers-by-googlers/decisions-api
   async load() {
     const schema = {
       expectedInputs: [{ type: "text", languages: ["en"] }],
