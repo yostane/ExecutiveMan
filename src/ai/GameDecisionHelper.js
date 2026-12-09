@@ -137,7 +137,7 @@ class GameDecisionHelper {
     };
   }
 
-  load() {
+  async load() {
     const schema = {
       expectedInputs: [{ type: "text", languages: ["en"] }],
       questions: [
@@ -167,6 +167,8 @@ class GameDecisionHelper {
         },
       ],
     };
+
+    const status = await DecisionModel.availability(schema);
   }
 }
 
