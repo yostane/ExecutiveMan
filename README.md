@@ -36,23 +36,21 @@ See the [wiki](https://github.com/CamHenlin/ExecutiveMan/wiki) for developer inf
 - Add end of game sequence
 - Better developer docs
 
-To run locally:
+To run locally (requires [Node.js](https://nodejs.org/)):
 ```
 git clone https://github.com/CamHenlin/ExecutiveMan.git
 
 cd ExecutiveMan
 
-python -m SimpleHTTPServer
+npm install
+npm run dev
 ```
-Then visit http://localhost:8000/index.html for minified game or http://localhost:8000/testindex.html for unminified game
+Then visit http://localhost:5173. The dev server loads the unminified source and reloads on changes, including edits to the level JSON in `leveljson/`.
 
-To build minified game OR update levels after editing level json:
+To build the minified game into `dist/` and try it locally:
 ```
-git clone https://github.com/CamHenlin/ExecutiveMan.git
-
-cd ExecutiveMan
-
-./compile.sh
+npm run build
+npm run preview
 ```
 
 

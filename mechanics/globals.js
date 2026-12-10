@@ -19,6 +19,12 @@ var buttonSpriteSheet;
 // used to block future click events in optionsmenu.js
 var clicked = false;
 
+// when true the player is driven by gameDecisionHelper instead of keyboard/gamepad, toggled with "d" in game
+var aiControlEnabled = false;
+
+// decision model that drives the player when aiControlEnabled, see src/ai/GameDecisionHelper.js
+var gameDecisionHelper;
+
 // used in game to determine if the player should deal more than 1x damage
 var damageModifier = 1;
 
@@ -35,7 +41,11 @@ var dialogstage;
 var doubleJump = false;
 
 // initial onscreen loading text before game logo
-var executivemanLoadingText = new createjs.Text("Executive Man loading...", "14px '" + FONT + "'", "#FFF");
+var executivemanLoadingText = new createjs.Text(
+  "Executive Man loading...",
+  "14px '" + FONT + "'",
+  "#FFF",
+);
 
 // container for generic explosion
 var explosionSprite;
@@ -76,8 +86,14 @@ var loadProgress = 0;
 // set to true to display FPS on screen
 var logFPS = false;
 
+// frames left before the main menu accepts input, see mainmenu.js
+var mainMenuScreenCounter;
+
 // set to true when the main menu is up
 var mainMenuScreenUp = false;
+
+// screens of the level being played, set to one of the generated <boss>maps arrays
+var maps;
 
 // set to true when the menu is up
 var menuUp = false;
@@ -136,6 +152,10 @@ var shopUp = false;
 // holds the small explosion for when a shot hits something
 var shotExplosionSprite;
 
+// offset of KillCopy's shots from its position, see killcopy.js
+var shotxOffset;
+var shotyOffset;
+
 // counter for when the boss show off screen is up
 var showOffBossScreenCounter = 0;
 
@@ -168,3 +188,12 @@ var watchedElements;
 
 // the default zoom amount
 var zoomAmount;
+
+// keyboard bindings used in game and menus, can be remapped in optionsmenu.js and are persisted by savesystem.js
+var keyCodes = {
+  left: 37,
+  right: 39,
+  jump: 32,
+  shoot: 67,
+  pause: 80,
+};

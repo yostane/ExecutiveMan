@@ -23,7 +23,7 @@ function initTitleScreen() {
 		}
 	});
 
-	titleSreenSprite = new createjs.Sprite(oneSpriteSheet, "sit");
+	titleScreenSprite = new createjs.Sprite(oneSpriteSheet, "sit");
 	startgame = false;
 	stage = new createjs.Container();
 	gamestage = new createjs.Stage("gamecanvas");
@@ -39,8 +39,8 @@ function initTitleScreen() {
 	gamestage.canvas.style.backgroundColor = "#000";
 	gamestage.addChild(stage);
 
-	titleSreenSprite.x = gamestage.canvas.width / 2 - titleSreenSprite.spriteSheet._frameWidth / 2;
-	titleSreenSprite.y = gamestage.canvas.height / 2 - titleSreenSprite.spriteSheet._frameHeight / 2;
+	titleScreenSprite.x = gamestage.canvas.width / 2 - titleScreenSprite.spriteSheet._frameWidth / 2;
+	titleScreenSprite.y = gamestage.canvas.height / 2 - titleScreenSprite.spriteSheet._frameHeight / 2;
 
 	createjs.Ticker.addEventListener("tick", handleStartScreenTick);
 	createjs.Ticker.setFPS(30);
@@ -61,8 +61,8 @@ function initTitleScreen() {
 	}.bind(this);
 
 	document.getElementById("gamecanvas").addEventListener("click", startScreenListener, false);
-	//titleSreenSprite.animations.play();
-	stage.addChild(titleSreenSprite);
+	//titleScreenSprite.animations.play();
+	stage.addChild(titleScreenSprite);
 }
 
 /**
