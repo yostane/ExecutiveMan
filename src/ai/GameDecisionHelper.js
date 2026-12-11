@@ -116,26 +116,26 @@ class GameDecisionHelper {
    * @return {Object}        {playerLeft, playerRight, playerJump, playerAttack}
    */
   async predictNewGameState(state) {
-    if (!this.model) {
-      throw new Error("Model not loaded");
-    }
     const result = await this.model.decide(state);
-    console.log(result);
+    console.log("action:", result.action.label, result);
     return {
-      playerLeft: false,
-      playerRight: true,
-      playerJump: false,
-      playerAttack: false,
+      playerLeft: result.action.label === "left",
+      playerRight: result.action.label === "right",
+      playerJump: result.action.label === "jump",
+      playerAttack: result.action.label === "shoot",
     };
   }
 
   async load() {
+    if (this.loaded) {
+      return;
+    }
     const schema = {
       context:
         "You are a character in a 2D video game. You can move left, right, jump, and shoot. While jumping, you can still move left or right and shoot.",
       questions: [
         {
-          id: "player_action",
+          id: "action",
           type: "choice",
           prompt: `You must decide the best action to take at this moment in the game based on the current state of the game.`,
           options: [
@@ -165,8 +165,9 @@ class GameDecisionHelper {
     if (status !== "available" && status !== "downloadable") {
       throw new Error("Decision model is not available or downloadable");
     }
-
+    console.log("Loading decision model...");
     this.model = await DecisionModel.create(schema);
+    this.loaded = true;
   }
 
   constructor() {

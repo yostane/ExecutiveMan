@@ -40,6 +40,7 @@ function init() {
  * @return {[type]} [description]
  */
 function initVars() {
+  window.gameDecisionHelper.load();
   stage = new createjs.Container();
   gamestage = new createjs.Stage("gamecanvas");
   watchedElements = null;
@@ -76,7 +77,6 @@ window.onresize = function (event) {
  * @return {[type]}          [description]
  */
 function beginGame(newGame, demoMode = false) {
-  window.gameDecisionHelper.load();
   if (demoMode) {
     isDemo = true;
   }
