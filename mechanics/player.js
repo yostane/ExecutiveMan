@@ -1195,10 +1195,8 @@ function Player(demoMode, demoParams) {
     }
 
     if (aiControlEnabled) {
-      const aiActions =
-        gameDecisionHelper.predictNewGameState(
-          gameDecisionHelper.captureState(this, actions),
-        ) || {};
+      const state = gameDecisionHelper.captureState(this, actions);
+      const aiActions = gameDecisionHelper.predictNewGameState(state);
       // mimic key releases: jump must be released before it can retrigger,
       // and releasing attack resets the shot cooldown like the keyboard does
       if (!aiActions.playerJump) {

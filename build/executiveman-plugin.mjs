@@ -24,7 +24,7 @@ var LEVEL_URL = /^\/levels\/([a-z]+)level\.js$/;
  * @return {string}       URL path of the generated level script (no leading slash)
  */
 function levelPath(name) {
-  return "levels/" + name + "level.js";
+  return `levels/${name}level.js`;
 }
 
 /**
@@ -77,13 +77,13 @@ export default function executiveman() {
   return {
     name: "executiveman-classic-scripts",
 
-    configResolved: function (config) {
+    configResolved: (config) => {
       root = config.root;
       base = config.base;
       isBuild = config.command === "build";
     },
 
-    configureServer: function (server) {
+    configureServer: (server) => {
       var served = {};
       vendorScripts.concat(gameScripts).forEach(function (file) {
         served["/" + file] = file;
@@ -148,7 +148,7 @@ export default function executiveman() {
       // globals) and drops nothing.
       var result = await transform(gameSource, {
         loader: "js",
-        target: "es6",
+        target: "es2020",
         minify: true,
         treeShaking: false,
         legalComments: "none",
