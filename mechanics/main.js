@@ -76,6 +76,7 @@ window.onresize = function (event) {
  * @return {[type]}          [description]
  */
 function beginGame(newGame, demoMode = false) {
+  window.gameDecisionHelper.load();
   if (demoMode) {
     isDemo = true;
   }

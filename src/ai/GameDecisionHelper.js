@@ -11,6 +11,8 @@ class GameDecisionHelper {
    * Builds a snapshot of what the model can see this frame.
    * Coordinates are world-space (same as player.x / enemy.x) unless the
    * name says screen. dx/dy are relative to the player's top-left corner.
+   * Level grids are row-major booleans: solid tiles block movement and
+   * lethal tiles kill the player. Empty cells can reveal gaps in the floor.
    * @param  {Player} player       the player being driven
    * @param  {Object} gameActions  actions passed to player.tickActions (holds collisionResults)
    * @return {Object}              game state
@@ -82,6 +84,19 @@ class GameDecisionHelper {
       },
       enemies: enemies,
       enemyShots: enemyShots,
+      level: {
+        mapIndex: renderer.mapcounter,
+        x: screenLeft + renderer.widthOffset,
+        y: renderer.getCurrentHeightOffset(),
+        tileWidth: renderer.mapData.tilewidth,
+        tileHeight: renderer.mapData.tileheight,
+        solid: renderer.collisionArray.map(function (row) {
+          return row.slice();
+        }),
+        lethal: renderer.deathCollisionArray.map(function (row) {
+          return row.slice();
+        }),
+      },
       screen: {
         width: screenWidth,
         height: screenHeight,
@@ -100,51 +115,29 @@ class GameDecisionHelper {
    * @param  {Object} state  see captureState()
    * @return {Object}        {playerLeft, playerRight, playerJump, playerAttack}
    */
-  predictNewGameState(state) {
-    var p = state.player;
-    var onGround = !p.jumping;
-    var needJump = !state.collision.right;
-    var shoot = false;
-
-    state.enemyShots.forEach((shot) => {
-      if (
-        shot.dx > 0 &&
-        shot.dx < 40 &&
-        Math.abs(shot.dy - p.height / 2) < p.height
-      ) {
-        needJump = true;
-      }
-    });
-
-    state.enemies.forEach((enemy) => {
-      if (
-        enemy.hostile &&
-        enemy.dx > 0 &&
-        enemy.dx < 140 &&
-        Math.abs(enemy.dy) < p.height
-      ) {
-        shoot = true;
-      }
-    });
-
+  async predictNewGameState(state) {
+    if (!this.model) {
+      throw new Error("Model not loaded");
+    }
+    const result = await this.model.decide(state);
+    console.log(result);
     return {
       playerLeft: false,
       playerRight: true,
-      // press when grounded, keep holding while rising for full height
-      playerJump: (onGround && needJump) || (p.jumping && p.jumpspeed < 0),
-      playerAttack: shoot,
+      playerJump: false,
+      playerAttack: false,
     };
   }
 
   async load() {
     const schema = {
+      context:
+        "You are a character in a 2D video game. You can move left, right, jump, and shoot. While jumping, you can still move left or right and shoot.",
       questions: [
         {
           id: "player_action",
           type: "choice",
-          prompt: `You are a character in a 2D video game.
-          You can move left, right, jump, and shoot. While jumping, you can still move left or right and shoot.
-          You must decide the best action to take at this moment in the game based on the current state of the game.`,
+          prompt: `You must decide the best action to take at this moment in the game based on the current state of the game.`,
           options: [
             {
               label: "left",
@@ -168,46 +161,17 @@ class GameDecisionHelper {
     };
 
     const status = await DecisionModel.availability(schema);
+    console.log("decision model status:", status);
     if (status !== "available" && status !== "downloadable") {
       throw new Error("Decision model is not available or downloadable");
     }
 
-    const model = await DecisionModel.create(schema);
-    const result = await model.decide(state);
+    this.model = await DecisionModel.create(schema);
+  }
 
-    // 3. Inspect the result object (keyed by question id)
-    // {
-    //   pet_friendly: {
-    //     id: "pet_friendly", label: "true", confidence: 0.96,
-    //     probabilities: { true: 0.98, false: 0.02 }
-    //   },
-    //   property_type: {
-    //     id: "property_type", label: "hotel", confidence: 0.92,
-    //     probabilities: {
-    //       hotel: 0.94,
-    //       rental: 0.03,
-    //       hostel: 0.01,
-    //       any: 0.02
-    //     }
-    //   },
-    //   price_tier: {
-    //     id: "price_tier", label: "0", score: 0.24, confidence: 0.76,
-    //     probabilities: { "0": 0.88, "1": 0.04, "2": 0.04, "3": 0.04 }
-    //   }
-    // }
-
-    // Apply confident filter selections; show suggested filter chips when ambiguous
-    if (result.pet_friendly.confidence > 0.85) {
-      setPetFilter(result.pet_friendly.label === "true");
-    }
-    if (result.property_type.confidence > 0.85) {
-      setPropertyFilter(result.property_type.label, result.price_tier.score);
-    } else {
-      showSuggestedFilterChips(result.property_type.probabilities);
-    }
-
-    model.destroy();
+  constructor() {
+    console.log(window.DecisionModel);
   }
 }
 
-gameDecisionHelper = new GameDecisionHelper();
+window.gameDecisionHelper = new GameDecisionHelper();
